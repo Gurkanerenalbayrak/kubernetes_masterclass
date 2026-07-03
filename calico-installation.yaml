@@ -1,0 +1,19 @@
+apiVersion: operator.tigera.io/v1
+kind: Installation
+metadata:
+  name: default
+spec:
+  calicoNetwork:
+    ipPools:
+      - name: default-ipv4-ippool
+        blockSize: 26
+        cidr: 10.244.0.0/16          # kind podSubnet ile BİREBİR aynı
+        encapsulation: VXLANCrossSubnet  # kind node'ları aynı subnet'te → encap'siz direkt route, en stabil
+        natOutgoing: Enabled
+        nodeSelector: all()
+---
+apiVersion: operator.tigera.io/v1
+kind: APIServer    # Calico'nun kendi API server'ı: NetworkPolicy/IPPool'u kubectl ile yönetmek için
+metadata:
+  name: default
+spec: {}

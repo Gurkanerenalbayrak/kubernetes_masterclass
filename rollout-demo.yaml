@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rollout
+  namespace: demo
+  labels: { app: rollout }
+spec:
+  replicas: 4
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1           # desired'ın ÜSTÜNE en fazla 1 ekstra pod
+      maxUnavailable: 0     # hiçbir an 4 hazır pod'un ALTINA düşme → sıfır kesinti
+  selector:
+    matchLabels: { app: rollout }
+  template:
+    metadata:
+      labels: { app: rollout }
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.26-alpine    # ESKİ sürüm
+          ports:
+            - { containerPort: 80 }
+          readinessProbe:             # rolling update'i GÜVENLİ yapan şey bu
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits:   { memory: "64Mi" }

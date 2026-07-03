@@ -1,0 +1,7 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny-ingress, namespace: netpol-demo }
+spec:
+  podSelector: {}            # {} = namespace'teki TÜM pod'lar
+  policyTypes: [Ingress]
+  # ingress kuralı YOK → hiçbir gelen trafiğe izin yok = default deny

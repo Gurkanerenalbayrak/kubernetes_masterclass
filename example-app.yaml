@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: example-app
+  namespace: demo
+  labels: { app: example-app }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: example-app }
+  template:
+    metadata:
+      labels: { app: example-app }
+    spec:
+      containers:
+        - name: example-app
+          image: quay.io/brancz/prometheus-example-app:v0.5.0
+          ports:
+            - { name: metrics, containerPort: 8080 }   # port ADI önemli — ServiceMonitor buna bakacak
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits:   { memory: "32Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: example-app
+  namespace: demo
+  labels: { app: example-app }     # ServiceMonitor bu etiketle Service'i seçecek
+spec:
+  selector: { app: example-app }
+  ports:
+    - name: metrics                # named port — ServiceMonitor 'metrics' diye buna referans verir
+      port: 8080
+      targetPort: metrics

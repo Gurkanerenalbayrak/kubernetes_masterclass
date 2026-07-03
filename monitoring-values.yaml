@@ -1,0 +1,34 @@
+# --- Prometheus: hafif + bizim ServiceMonitor'larımızı görsün ---
+prometheus:
+  prometheusSpec:
+    retention: 6h                 # lab için kısa; prod'da günlerce + PVC
+    resources:
+      requests: { cpu: "100m", memory: "400Mi" }
+      limits:   { memory: "1Gi" }
+    # KRİTİK: varsayılanda Prometheus sadece release=monitoring etiketli ServiceMonitor'ları seçer.
+    # false yaparak TÜM ServiceMonitor/Rule/PodMonitor'ları seçmesini sağlıyoruz (Faz 5b'de lazım).
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+
+# --- Alertmanager: hafif ---
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: "10m", memory: "50Mi" }
+      limits:   { memory: "128Mi" }
+
+# --- Grafana: hafif + bilinen şifre (sadece lab) ---
+grafana:
+  adminPassword: "admin"
+  resources:
+    requests: { cpu: "10m", memory: "80Mi" }
+    limits:   { memory: "192Mi" }
+
+# --- kind TUZAĞI: bu control-plane bileşenleri 127.0.0.1'e bind olur → Prometheus scrape EDEMEZ ---
+# Açık bırakırsak hedefler kırmızı (DOWN) görünür ve sahte alarmlar üretir. Lab'da kapatıyoruz.
+kubeControllerManager: { enabled: false }
+kubeScheduler:         { enabled: false }
+kubeProxy:             { enabled: false }
+kubeEtcd:              { enabled: false }

@@ -1,0 +1,41 @@
+# 1) Guaranteed: requests == limits (her ikisi de set, eşit)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-guaranteed
+  namespace: demo
+  labels: { demo: qos }
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      resources:
+        requests: { cpu: "50m", memory: "64Mi" }
+        limits:   { cpu: "50m", memory: "64Mi" }
+---
+# 2) Burstable: request < limit (veya biri eksik)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-burstable
+  namespace: demo
+  labels: { demo: qos }
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      resources:
+        requests: { cpu: "10m", memory: "16Mi" }
+        limits:   { cpu: "50m", memory: "64Mi" }
+---
+# 3) BestEffort: hiç requests/limits yok
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-besteffort
+  namespace: demo
+  labels: { demo: qos }
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine

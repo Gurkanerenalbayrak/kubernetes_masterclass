@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-apache
+  namespace: demo
+  labels: { app: php-apache }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: php-apache }
+  template:
+    metadata:
+      labels: { app: php-apache }
+    spec:
+      containers:
+        - name: php-apache
+          image: registry.k8s.io/hpa-example   # CPU yakan klasik demo (bir sayı hesaplar)
+          ports:
+            - { containerPort: 80 }
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }   # HPA bu 50m'e göre % hesaplar
+            limits:   { cpu: "200m", memory: "128Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-apache
+  namespace: demo
+spec:
+  selector: { app: php-apache }
+  ports:
+    - { port: 80 }

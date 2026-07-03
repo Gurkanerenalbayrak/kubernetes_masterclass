@@ -1,0 +1,33 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: whoami-gateway
+  namespace: demo
+spec:
+  gatewayClassName: traefik          # GatewayClass'ımız (controller = Traefik)
+  listeners:
+    - name: web
+      protocol: HTTP
+      port: 8000                     # Traefik'in 'web' entrypoint portu (→ hostPort 80 → localhost:80)
+      allowedRoutes:
+        namespaces:
+          from: Same                 # sadece demo namespace'inden route kabul et
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: whoami
+  namespace: demo
+spec:
+  parentRefs:
+    - name: whoami-gateway           # HANGİ Gateway'e bağlanıyorum
+  hostnames:
+    - "whoami-gw.local"              # Ingress'tekinden farklı host → iki yolu ayırt edeceğiz
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: whoami               # aynı namespace'teki Service
+          port: 80

@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: example-app
+  namespace: demo
+  labels:
+    release: monitoring          # konvansiyon; bizde selector zaten gevşek ama iyi pratik
+spec:
+  selector:
+    matchLabels: { app: example-app }   # HANGİ Service'i izle (Service'in label'ı)
+  namespaceSelector:
+    matchNames: [demo]                  # hangi namespace'lerde ara (opsiyonel — varsayılan: SM'in kendi ns'i)
+  endpoints:
+    - port: metrics                     # Service'in port ADI (numara değil!)
+      path: /metrics
+      interval: 15s

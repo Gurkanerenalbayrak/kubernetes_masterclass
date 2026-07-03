@@ -1,0 +1,9 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rollout-pdb
+  namespace: demo
+spec:
+  minAvailable: 3            # her an EN AZ 3 pod ayakta kalmalı (4 replica'dan)
+  selector:
+    matchLabels: { app: rollout }

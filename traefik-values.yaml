@@ -1,0 +1,23 @@
+deployment:
+  replicas: 1
+
+nodeSelector:
+  ingress-ready: "true"
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Equal
+    effect: NoSchedule
+
+service:
+  type: ClusterIP
+
+# Sadece hostPort ekliyoruz; container portlarını (8000/8443) varsayılan bırakıyoruz
+ports:
+  web:
+    hostPort: 80
+  websecure:
+    hostPort: 443
+
+providers:
+  kubernetesGateway:
+    enabled: true

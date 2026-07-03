@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: example-app-rules
+  namespace: demo
+  labels:
+    release: monitoring          # operator bu kuralı Prometheus'a bağlasın
+spec:
+  groups:
+    - name: example-app.rules
+      rules:
+        - alert: ExampleAppHighErrorRate
+          # son 2 dakikada saniyede 0.2'den fazla 500 → hata var demektir
+          expr: sum(rate(http_requests_total{code="500"}[2m])) > 0.2
+          for: 1m                 # koşul 1 dk SÜREKLİ doğruysa Firing'e geç (anlık spike'ı ele)
+          labels:
+            severity: warning
+          annotations:
+            summary: "example-app yüksek 5xx hata oranı"
+            description: "Son 2dk'da 500 oranı 0.2 req/s üstünde."
